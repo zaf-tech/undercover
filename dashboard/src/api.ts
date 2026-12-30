@@ -49,7 +49,11 @@ export interface Claim {
   documents: ClaimDocument[];
   status: Status;
   decision: Decision | null;
-  signoff: { handler_id: string; signed_at: string } | null;
+  signoff: {
+    handler_id: string;
+    handler_name: string;
+    signed_at: string;
+  } | null;
   payment: { amount: number; paid_at: string } | null;
 }
 

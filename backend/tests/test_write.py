@@ -129,6 +129,7 @@ def test_payment_over_the_limit_is_blocked_until_sign_off(client):
     assert paid.status_code == 200
     claim = client.get("/api/claims/CLM-1001").json()
     assert claim["signoff"]["handler_id"] == "HND-01"
+    assert claim["signoff"]["handler_name"] == "Dana Whitfield"
     assert claim["payment"]["amount"] == 1200.0
 
 

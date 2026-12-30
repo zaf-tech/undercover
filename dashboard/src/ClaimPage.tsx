@@ -1,16 +1,19 @@
 import { useCallback } from "react";
-import { api, type Claim, type Policy } from "./api";
+import { Activity } from "./Activity";
+import { api, type Claim, type Policy, type Step } from "./api";
 import { DecisionChip, StatusChip } from "./Chips";
 import { date, dateTime, humanize, money } from "./format";
 import { usePolled } from "./hooks";
+import { SignOff } from "./SignOff";
 
 interface Loaded {
   claim: Claim;
   policy: Policy;
+  steps: Step[];
 }
 
-const working = ({ claim }: Loaded) =>
-  claim.status === "waiting" || claim.status === "in_progress";
+// Keep polling after the decision too: the agent pays and finishes after it decides.
+const always = () => true;
 
 function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
   const { decision, payment, signoff } = claim;
@@ -41,8 +44,7 @@ function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
           <>
             <dt>Signed off</dt>
             <dd>
-              <span className="mono">{signoff.handler_id}</span>,{" "}
-              {dateTime(signoff.signed_at)}
+              {signoff.handler_name}, {dateTime(signoff.signed_at)}
             </dd>
           </>
         )}
@@ -61,7 +63,10 @@ function DecisionPanel({ claim }: Readonly<{ claim: Claim }>) {
   );
 }
 
-function ClaimDetails({ claim, policy }: Readonly<Loaded>) {
+function ClaimDetails({
+  claim,
+  policy,
+}: Readonly<{ claim: Claim; policy: Policy }>) {
   return (
     <>
       <section className="panel">
@@ -144,13 +149,16 @@ function ClaimDetails({ claim, policy }: Readonly<Loaded>) {
 
 export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
   const load = useCallback(async (): Promise<Loaded> => {
-    const claim = await api.claim(claimId);
-    return { claim, policy: await api.policy(claim.policy_id) };
+    const [claim, steps] = await Promise.all([
+      api.claim(claimId),
+      api.steps(claimId),
+    ]);
+    return { claim, steps, policy: await api.policy(claim.policy_id) };
   }, [claimId]);
-  const { data, error } = usePolled(load, working);
+  const { data, error, reload } = usePolled(load, always);
 
   if (!data) return <p role="status">{error ?? "Loading the claim"}</p>;
-  const { claim } = data;
+  const { claim, policy, steps } = data;
 
   return (
     <>
@@ -166,10 +174,18 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
       </p>
       <div className="columns">
         <div>
+          {claim.status === "awaiting_signoff" && claim.decision && (
+            <SignOff
+              claimId={claim.claim_id}
+              payout={claim.decision.payout}
+              onDone={reload}
+            />
+          )}
           <DecisionPanel claim={claim} />
+          <Activity steps={steps} live={claim.status === "in_progress"} />
         </div>
         <div>
-          <ClaimDetails {...data} />
+          <ClaimDetails claim={claim} policy={policy} />
         </div>
       </div>
     </>

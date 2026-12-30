@@ -7,7 +7,7 @@ Choices that run through every phase:
 - Claim status in data is `open`. We store it as `waiting`, and the other states are `in_progress`, `awaiting_signoff` and `decided`.
 - The backend enforces the $1,000 rule, not the agent's instructions. `pay_claim` refuses an amount over `payout_approval_limit` until a handler has signed off, and refuses any amount that isn't the approved payout.
 - The agent's instructions live in the backend (`backend/instructions.md`) and come to the agent through `get_instructions`, so the dashboard shows exactly what the agent reads.
-- Live activity is simple. `run()` streams the agent's updates and posts each model turn and tool call to the backend as a step, and the dashboard polls for steps while a claim is in progress. No harness middleware yet, because that's Week 1 Day 5.
+- Live activity is simple. `run()` streams the agent's updates and posts each model turn and tool call to the backend as a step, and the dashboard polls for steps every 2 seconds. No harness middleware yet, because that's Week 1 Day 5.
 - Tests use a stub chat model that makes scripted tool calls, and an httpx client wired to the FastAPI app. No test calls a model.
 
 ## Phase 1: Data and the read API
@@ -40,9 +40,9 @@ Builds the brand fonts and colors, light and dark mode, and hash routes with no 
 - [x] In the browser, the queue lists 25 claims with their status, and clicking CLM-1001 opens its full page
 
 ## Phase 5: Live activity, sign-off and instructions
-Builds the step timeline, which polls every 2 seconds while a claim is in progress. It adds a sign-off panel on claims awaiting sign-off, where a handler is picked from the list, and a read-only instructions page.
-- [ ] vitest covers polling, sign-off and the instructions page
-- [ ] In the browser, steps appear one by one during `uv run -m agent CLM-1002`, and signing off a claim over the limit moves it to decided with the payment shown
+Builds the step timeline, which polls every 2 seconds. It keeps polling after the decision, because the agent pays the claim and finishes after it decides. It adds a sign-off panel on claims awaiting sign-off, where a handler is picked from the list, and a read-only instructions page.
+- [x] vitest covers polling, sign-off and the instructions page
+- [x] In the browser, steps appear one by one during `uv run -m agent CLM-1002`, and signing off a claim over the limit moves it to decided with the payment shown
 
 ## Phase 6: End-to-end, docs and the full run
 Builds Playwright tests against a fresh database. They drive the API as the agent would, so no model is called: the queue, a claim, the steps, sign-off and instructions.

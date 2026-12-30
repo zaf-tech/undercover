@@ -25,6 +25,7 @@ const decided = claim({
 it("shows a claim in full before it is decided", async () => {
   stubApi({
     "/api/claims/CLM-1001": claim(),
+    "/api/claims/CLM-1001/steps": [],
     "/api/policies/POL-2001": policy,
   });
   render(<ClaimPage claimId="CLM-1001" />);
@@ -47,6 +48,7 @@ it("shows a claim in full before it is decided", async () => {
 it("shows the decision, its reasons and the payment", async () => {
   stubApi({
     "/api/claims/CLM-1001": decided,
+    "/api/claims/CLM-1001/steps": [],
     "/api/policies/POL-2001": policy,
   });
   render(<ClaimPage claimId="CLM-1001" />);
@@ -60,9 +62,14 @@ it("shows a sign-off and an unpaid approval", async () => {
   stubApi({
     "/api/claims/CLM-1001": {
       ...decided,
-      signoff: { handler_id: "HND-01", signed_at: "2026-12-30T02:00:00+00:00" },
+      signoff: {
+        handler_id: "HND-01",
+        handler_name: "Dana Whitfield",
+        signed_at: "2026-12-30T02:00:00+00:00",
+      },
       payment: null,
     },
+    "/api/claims/CLM-1001/steps": [],
     "/api/policies/POL-2001": {
       ...policy,
       add_on_details: [
@@ -71,7 +78,7 @@ it("shows a sign-off and an unpaid approval", async () => {
     },
   });
   render(<ClaimPage claimId="CLM-1001" />);
-  expect(await screen.findByText("HND-01")).toBeDefined();
+  expect(await screen.findByText(/Dana Whitfield/)).toBeDefined();
   expect(screen.getByText("Not paid")).toBeDefined();
   expect(screen.getByText("Electronics Plus")).toBeDefined();
 });
@@ -88,6 +95,7 @@ it("shows a declined claim with no payout", async () => {
         decided_at: "2026-12-30T01:12:39+00:00",
       },
     }),
+    "/api/claims/CLM-1001/steps": [],
     "/api/policies/POL-2001": policy,
   });
   render(<ClaimPage claimId="CLM-1001" />);
@@ -95,23 +103,25 @@ it("shows a declined claim with no payout", async () => {
   expect(screen.queryByText("Payment")).toBeNull();
 });
 
-it("polls while the claim is being worked, and stops once it is decided", async () => {
+it("keeps polling after the decision, to show the payment that follows", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   let current = claim({ status: "in_progress" });
   const calls = stubApi({
     "/api/claims/CLM-1001": () => current,
+    "/api/claims/CLM-1001/steps": [],
     "/api/policies/POL-2001": policy,
   });
   render(<ClaimPage claimId="CLM-1001" />);
   expect(await screen.findByText("In progress")).toBeDefined();
+  current = { ...decided, payment: null };
+  await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
+  expect(await screen.findByText("Not paid")).toBeDefined();
   current = decided;
   await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
-  expect(await screen.findByText("Approved")).toBeDefined();
-  const loads = calls.filter((c) => c.path === "/api/claims/CLM-1001").length;
-  await act(() => vi.advanceTimersByTimeAsync(POLL_MS * 3));
-  expect(calls.filter((c) => c.path === "/api/claims/CLM-1001")).toHaveLength(
-    loads,
-  );
+  expect(await screen.findByText(/\$420\.00 paid/)).toBeDefined();
+  expect(
+    calls.filter((c) => c.path === "/api/claims/CLM-1001").length,
+  ).toBeGreaterThanOrEqual(3);
 });
 
 it("shows an unknown claim", async () => {

@@ -1,6 +1,6 @@
 # Status
 
-The pilot is being built from `docs/PLAN.md`. Phases 1 to 4 of 6 are done.
+The pilot is being built from `docs/PLAN.md`. Phases 1 to 5 of 6 are done.
 
 ## Built
 
@@ -10,7 +10,7 @@ The pilot is being built from `docs/PLAN.md`. Phases 1 to 4 of 6 are done.
   - A claim moves from `waiting` to `in_progress`, then to `decided`, or to `awaiting_signoff` when an approved payout is over the $1,000 limit in `data/company.json`. `pay_claim` refuses that payout until a handler signs off, and refuses any amount but the approved payout.
   - The agent's instructions are `backend/instructions.md`, served by `get_instructions`
 - `agent/`: the UnderCover Agent, LangChain's `create_agent` on OpenRouter. `run(claim_id, thread_id)` starts the claim, reads its instructions from the backend, and records each model turn, tool call and tool result as a step. Its tools wrap the API: `get_claim`, `get_policy`, `get_customer_history`, `get_policy_wording`, `record_decision`, `pay_claim`. It uses `openai/gpt-6-luna` with low reasoning effort, or `MODEL_NAME` if set.
-- `dashboard/`: React and Vite in the UnderCover brand, light and dark. `#/` is the queue, with a count of claims in each state; it refreshes every 2 seconds. `#/claims/CLM-1001` shows a claim in full: the decision with its reasons, policy section and payment, then the story, items, documents and policy. It refreshes while the claim is waiting or in progress.
+- `dashboard/`: React and Vite in the UnderCover brand, light and dark. `#/` is the queue, with a count of claims in each state; it refreshes every 2 seconds. `#/claims/CLM-1001` shows a claim in full: the decision with its reasons, policy section and payment, then the story, items, documents and policy. It refreshes every 2 seconds and shows the agent's activity step by step. A claim waiting for sign-off has a panel where a handler signs off and pays the payout. `#/instructions` shows the agent's instructions, read only.
 - `e2e/`: one test of that page
 
 ## Run it

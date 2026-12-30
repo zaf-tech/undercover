@@ -110,12 +110,16 @@ def get_claim(claim_id: str, conn: Db) -> dict[str, Any]:
     status = conn.execute(
         "SELECT status FROM claims WHERE claim_id = ?", (claim_id,)
     ).fetchone()["status"]
+    signoff = optional_row(conn, "signoffs", claim_id)
+    if signoff:
+        handler = record(conn, "handlers", "handler_id", signoff["handler_id"])
+        signoff["handler_name"] = handler["name"]
     return {
         **claim,
         "status": status,
         "customer_name": customer["name"],
         "decision": optional_row(conn, "decisions", claim_id),
-        "signoff": optional_row(conn, "signoffs", claim_id),
+        "signoff": signoff,
         "payment": optional_row(conn, "payments", claim_id),
     }
 

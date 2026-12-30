@@ -82,6 +82,7 @@ it("opens a claim from the queue", async () => {
   stubApi({
     "/api/claims": queue,
     "/api/claims/CLM-1001": claim(),
+    "/api/claims/CLM-1001/steps": [],
     "/api/policies/POL-2001": policy,
   });
   render(<App />);

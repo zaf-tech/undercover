@@ -1,6 +1,6 @@
 # Status
 
-The pilot is being built from `docs/PLAN.md`. Phases 1 to 5 of 6 are done.
+The pilot from `docs/PLAN.md` is built: all six phases are done.
 
 ## Built
 
@@ -10,8 +10,11 @@ The pilot is being built from `docs/PLAN.md`. Phases 1 to 5 of 6 are done.
   - A claim moves from `waiting` to `in_progress`, then to `decided`, or to `awaiting_signoff` when an approved payout is over the $1,000 limit in `data/company.json`. `pay_claim` refuses that payout until a handler signs off, and refuses any amount but the approved payout.
   - The agent's instructions are `backend/instructions.md`, served by `get_instructions`
 - `agent/`: the UnderCover Agent, LangChain's `create_agent` on OpenRouter. `run(claim_id, thread_id)` starts the claim, reads its instructions from the backend, and records each model turn, tool call and tool result as a step. Its tools wrap the API: `get_claim`, `get_policy`, `get_customer_history`, `get_policy_wording`, `record_decision`, `pay_claim`. It uses `openai/gpt-6-luna` with low reasoning effort, or `MODEL_NAME` if set.
-- `dashboard/`: React and Vite in the UnderCover brand, light and dark. `#/` is the queue, with a count of claims in each state; it refreshes every 2 seconds. `#/claims/CLM-1001` shows a claim in full: the decision with its reasons, policy section and payment, then the story, items, documents and policy. It refreshes every 2 seconds and shows the agent's activity step by step. A claim waiting for sign-off has a panel where a handler signs off and pays the payout. `#/instructions` shows the agent's instructions, read only.
-- `e2e/`: one test of that page
+- `dashboard/`: React and Vite in the UnderCover brand, light and dark.
+  - `#/` is the queue, with a count of claims in each state. It refreshes every 2 seconds.
+  - `#/claims/CLM-1001` shows a claim in full: the decision with its reasons, policy section and payment, the agent's activity step by step, then the story, items, documents and policy. It refreshes every 2 seconds. A claim waiting for sign-off has a panel where a handler signs off and pays the payout.
+  - `#/instructions` shows the agent's instructions, read only.
+- `e2e/`: Playwright tests of the queue, a claim, the agent's live steps, sign-off and the instructions. They drive the API as the agent would, so no model is called. They run their own backend on port 8001 and dashboard on 5174, with a fresh database in the system temp folder, so they never touch the dev database.
 
 ## Run it
 
@@ -22,3 +25,7 @@ The pilot is being built from `docs/PLAN.md`. Phases 1 to 5 of 6 are done.
 - `npm run check`: every check
 
 The database is `backend/undercover.db`, or the file in `UNDERCOVER_DB` if it's set.
+
+## Not built yet
+
+The pilot leaves out the claims manual, sign-in, real payments and messages to customers, as `docs/SPEC.md` says. The agent's decisions haven't been scored against `data/evals/`.

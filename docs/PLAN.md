@@ -46,9 +46,9 @@ Builds the step timeline, which polls every 2 seconds. It keeps polling after th
 
 ## Phase 6: End-to-end, docs and the full run
 Builds Playwright tests against a fresh database. They drive the API as the agent would, so no model is called: the queue, a claim, the steps, sign-off and instructions.
-- [ ] `npm run e2e` passes
-- [ ] `docs/STATUS.md` lists what's built and every command: `npm run dev`, `uv run -m agent`, `uv run -m agent CLM-1001`, `npm run check`
-- [ ] A live `uv run -m agent` over the queue leaves no claim waiting or in progress
-- [ ] `npm run check` passes in full
+- [x] `npm run e2e` passes
+- [x] `docs/STATUS.md` lists what's built and every command: `npm run dev`, `uv run -m agent`, `uv run -m agent CLM-1001`, `npm run check`
+- [x] A live `uv run -m agent` over the queue leaves no claim waiting or in progress
+- [x] `npm run check` passes in full
 
 Note: the Playwright MCP server didn't connect in this session. Browser checks need it reconnected, or I'll use Claude in Chrome instead.

@@ -20,12 +20,12 @@ Builds the schema, the seed and the read operations: `list_claims`, `get_claim`,
 - [x] Every route in `/openapi.json` has an `operation_id`, a one-line docstring and no optional inputs (checked by a test)
 
 ## Phase 2: Decisions, payments and sign-off
-Builds `start_claim`, `add_step`, `list_steps`, `record_decision` (approve, decline or refer, with the payout, two or three sentences of reasons and the policy section), `pay_claim(amount)` and `sign_off(handler_id)`, which releases the held payment.
-- [ ] Tests cover every status change: waiting to in progress to decided, or to awaiting sign-off when an approved payout is over $1,000
-- [ ] `pay_claim` for $1,200 before sign-off returns 409 and records no payment, and the same call after `sign_off` succeeds
-- [ ] `pay_claim` with an amount other than the approved payout, or on a declined or referred claim, returns 409
-- [ ] `sign_off` from an unknown handler returns 404
-- [ ] `npm run check:python` passes at 80% coverage or more
+Builds `start_claim`, `add_step`, `list_steps`, `record_decision` (approve, decline or refer, with the payout, two or three sentences of reasons and the policy section), `pay_claim(amount)` and `sign_off(handler_id)`, which unblocks the held payment so that `pay_claim` can pay it. Paying stays a separate operation, as `docs/TECH_STACK.md` asks.
+- [x] Tests cover every status change: waiting to in progress to decided, or to awaiting sign-off when an approved payout is over $1,000
+- [x] `pay_claim` for $1,200 before sign-off returns 409 and records no payment, and the same call after `sign_off` succeeds
+- [x] `pay_claim` with an amount other than the approved payout, or on a declined or referred claim, returns 409
+- [x] `sign_off` from an unknown handler returns 404
+- [x] `npm run check:python` passes at 80% coverage or more
 
 ## Phase 3: The UnderCover Agent
 Builds the instructions, and tools that wrap the API: read the claim, policy, history and wording, record the decision, pay. It also builds `run(claim_id, thread_id)` with step logging, and `agent/__main__.py`.

@@ -4,12 +4,15 @@ import json
 import sqlite3
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from backend import db
+
+INSTRUCTIONS = Path(__file__).parent / "instructions.md"
 
 
 @asynccontextmanager
@@ -152,6 +155,12 @@ def get_policy_wording(conn: Db) -> dict[str, str]:
         "version": company["policy_wording_version"],
         "text": document(conn, "policy_wording"),
     }
+
+
+@app.get("/api/instructions", operation_id="get_instructions")
+def get_instructions() -> dict[str, str]:
+    """Get the UnderCover Agent's instructions."""
+    return {"text": INSTRUCTIONS.read_text(encoding="utf-8")}
 
 
 @app.get("/api/handlers", operation_id="list_handlers")

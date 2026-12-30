@@ -106,3 +106,9 @@ def test_seed_resets_the_database(client, capsys):
     runpy.run_module("backend.seed", run_name="__main__")
     assert "Reset" in capsys.readouterr().out
     assert {c["status"] for c in client.get("/api/claims").json()} == {"waiting"}
+
+
+def test_instructions(client):
+    text = client.get("/api/instructions").json()["text"]
+    assert text.startswith("You are the UnderCover Agent.")
+    assert "record_decision" in text

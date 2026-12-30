@@ -29,10 +29,10 @@ Builds `start_claim`, `add_step`, `list_steps`, `record_decision` (approve, decl
 
 ## Phase 3: The UnderCover Agent
 Builds the instructions, and tools that wrap the API: read the claim, policy, history and wording, record the decision, pay. It also builds `run(claim_id, thread_id)` with step logging, and `agent/__main__.py`.
-- [ ] Stub model tests: one claim runs from waiting to decided with its steps recorded, and a stubbed attempt to pay $1,500 before sign-off is refused and the claim waits for sign-off
-- [ ] A test shows the agent has no tool or path that reaches `data/`
-- [ ] `uv run -m agent CLM-1001` (live model) prints a decision with a payout and a policy section, and `GET /api/claims/CLM-1001` shows it decided, with its steps
-- [ ] `uv run -m agent` works the waiting claims in queue order and skips decided ones
+- [x] Stub model tests: one claim runs from waiting to decided with its steps recorded, and a stubbed attempt to pay $1,500 before sign-off is refused and the claim waits for sign-off
+- [x] A test shows the agent has no tool or path that reaches `data/`
+- [x] `uv run -m agent CLM-1001` (live model) prints a decision with a payout and a policy section, and `GET /api/claims/CLM-1001` shows it decided, with its steps
+- [x] `uv run -m agent` works the waiting claims in queue order and skips decided ones
 
 ## Phase 4: Dashboard, queue and claim
 Builds the brand fonts and colors, light and dark mode, and hash routes with no router library. The queue shows status chips: Sea Green, Marigold, Coral and Cerulean. The claim page shows the claim in full: story, items, documents, policy, the decision with its reasons and section, and the payment.

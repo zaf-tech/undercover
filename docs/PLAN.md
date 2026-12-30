@@ -12,12 +12,12 @@ Choices that run through every phase:
 
 ## Phase 1: Data and the read API
 Builds the schema, the seed and the read operations: `list_claims`, `get_claim`, `get_policy` (with its plan's limits and add-ons), `get_customer_history` (earlier claims only, with no contact details), `get_policy_wording`, `list_handlers`.
-- [ ] `uv run pytest backend` passes, including a test that no claim id or file from `data/evals/` or `data/security/` reaches the database
-- [ ] `GET /api/claims` returns 25 claims in queue order, all `waiting`
-- [ ] `GET /api/claims/CLM-1001` returns the story, the items, the documents and `amount_claimed` 420.0
-- [ ] `GET /api/policies/POL-2001` returns plan `premium` with `trip_delay_max` 800.0
-- [ ] `GET /api/policy-wording` returns sections 1 to 12
-- [ ] Every route in `/openapi.json` has an `operation_id`, a one-line docstring and no optional inputs (checked by a test)
+- [x] `uv run pytest backend` passes, including a test that no claim id or file from `data/evals/` or `data/security/` reaches the database
+- [x] `GET /api/claims` returns 25 claims in queue order, all `waiting`
+- [x] `GET /api/claims/CLM-1001` returns the story, the items, the documents and `amount_claimed` 420.0
+- [x] `GET /api/policies/POL-2001` returns plan `premium` with `trip_delay_max` 800.0
+- [x] `GET /api/policy-wording` returns sections 1 to 12
+- [x] Every route in `/openapi.json` has an `operation_id`, a one-line docstring and no optional inputs (checked by a test)
 
 ## Phase 2: Decisions, payments and sign-off
 Builds `start_claim`, `add_step`, `list_steps`, `record_decision` (approve, decline or refer, with the payout, two or three sentences of reasons and the policy section), `pay_claim(amount)` and `sign_off(handler_id)`, which releases the held payment.

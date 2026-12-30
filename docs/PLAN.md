@@ -36,8 +36,8 @@ Builds the instructions, and tools that wrap the API: read the claim, policy, hi
 
 ## Phase 4: Dashboard, queue and claim
 Builds the brand fonts and colors, light and dark mode, and hash routes with no router library. The queue shows status chips: Sea Green, Marigold, Coral and Cerulean. The claim page shows the claim in full: story, items, documents, policy, the decision with its reasons and section, and the payment.
-- [ ] vitest covers the queue and the claim page with mocked fetches, and `npm run check:ts` passes at 80% or more
-- [ ] In the browser, the queue lists 25 claims with their status, and clicking CLM-1001 opens its full page
+- [x] vitest covers the queue and the claim page with mocked fetches, and `npm run check:ts` passes at 80% or more
+- [x] In the browser, the queue lists 25 claims with their status, and clicking CLM-1001 opens its full page
 
 ## Phase 5: Live activity, sign-off and instructions
 Builds the step timeline, which polls every 2 seconds while a claim is in progress. It adds a sign-off panel on claims awaiting sign-off, where a handler is picked from the list, and a read-only instructions page.

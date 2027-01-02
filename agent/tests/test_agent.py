@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, ToolMessage
+from pydantic import SecretStr
 
 import agent.__main__ as cli
 from agent import main
@@ -172,6 +173,18 @@ def test_cli_entry_point(monkeypatch, capsys):
 def test_model_name(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.delenv("MODEL_NAME", raising=False)
+    monkeypatch.delenv("MODEL_BASE_URL", raising=False)
     assert main.model().model_name == "openai/gpt-6-luna"
     monkeypatch.setenv("MODEL_NAME", "openrouter/free")
     assert main.model().model_name == "openrouter/free"
+
+
+def test_model_on_another_server(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "openrouter-key")
+    monkeypatch.setenv("MODEL_NAME", "Qwen/Qwen3.8-27B-FP8")
+    monkeypatch.setenv("MODEL_BASE_URL", "http://localhost:9000/v1")
+    monkeypatch.setenv("MODEL_API_KEY", "server-key")
+    llm = main.model()
+    assert llm.openai_api_base == "http://localhost:9000/v1"
+    assert isinstance(llm.openai_api_key, SecretStr)
+    assert llm.openai_api_key.get_secret_value() == "server-key"
